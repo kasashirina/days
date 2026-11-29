@@ -424,7 +424,7 @@ input::-webkit-date-and-time-value{text-align:left}
 .viewer{position:fixed;inset:0;z-index:80;background:#1b1e2fe6;display:grid;place-items:center;padding:16px}.viewer[hidden]{display:none}.viewer img{max-width:100%;max-height:100%;border-radius:12px}
 .pill.scan{height:40px;padding:0 12px;font-size:13px;cursor:pointer;background:#ffffffd0}.pill.scan svg.i{width:18px;height:18px}.pill.scan.busy{opacity:.55;pointer-events:none}
 .shop{padding:4px clamp(14px,3vw,36px) 90px;max-width:980px;display:grid;gap:20px}
-.shead{display:grid;gap:10px}.slsel{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.slsel .pill{height:36px;font-size:13px;padding:0 14px}
+.shead{display:grid;gap:10px}.slsel{display:flex;gap:8px;flex-wrap:wrap}.slsel .pill{height:38px;padding:0 13px}.slsel .pill{height:36px;font-size:13px;padding:0 14px}
 .sadd{display:flex;align-items:center;gap:8px;height:48px;border:2px solid var(--line);border-radius:99px;padding:0 6px 0 16px;background:var(--field)}
 .sadd input{flex:1;border:0;outline:0;background:none;font-size:16px;font-weight:700;height:100%}.sadd .pill{height:36px;font-size:13px;padding:0 12px;max-width:55%;overflow:hidden;text-overflow:ellipsis}
 .ssh{display:flex;align-items:baseline;gap:10px;margin:0 2px 10px;flex-wrap:wrap}.ssh b{font-weight:900;font-size:15px}
@@ -457,10 +457,14 @@ input::-webkit-date-and-time-value{text-align:left}
 .spn .stile,.spn .stile.need,.spn .stile.done,.spn .stile.on{background:#fff}
 .sgrid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))!important;gap:10px!important}
 .stile .sem{width:48px;height:48px}.stile .si{width:46px;height:46px}
-.stile.hasph .sem{width:86%!important;height:52%!important;max-height:none}.stile.hasph .sph{width:100%!important;height:100%!important;object-fit:contain;border-radius:8px}
+.stile.hasph .sem{width:88%!important;height:62px!important;flex:none}.stile.hasph .sem{display:block}.stile.hasph .sph{width:100%!important;height:62px!important;object-fit:contain;border-radius:8px}
+.stag{position:absolute;top:5px;right:5px;max-width:72%;height:18px;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:900;color:var(--ink);border:1.5px solid var(--line);border-radius:7px;padding:0 6px;line-height:1;white-space:nowrap;overflow:hidden;z-index:1}
+.ldot{display:inline-block;width:10px;height:10px;border-radius:4px;border:1.5px solid var(--line);margin-right:6px;flex:none}
+.lcols{display:flex;gap:8px;margin:6px 0 4px;flex-wrap:wrap}.lcol{width:34px;height:34px;border-radius:10px;border:2px solid var(--line)}.lcol[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--line)}
+.ietags{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px;align-items:center}.ietag{font:inherit;font-size:13px;font-weight:900;height:34px;padding:0 14px;border:2px solid var(--line);border-radius:99px;color:var(--ink);opacity:.55}.ietag[aria-pressed=true]{opacity:1;box-shadow:0 0 0 2px var(--line)}.ietag.add{background:#fff;opacity:1;border-style:dashed}.ietagin{height:36px;flex:1;min-width:140px}
 .stile .snm{font-size:13px}
-@media(max-width:600px){.sgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}.stile .sem{width:52px;height:52px}.stile .si{width:50px;height:50px}.stile .snm{font-size:12.5px}}
-.stile.hasnote{gap:3px!important;padding-top:4px;padding-bottom:4px}.stile.hasnote .sem{width:38px!important;height:38px!important}.stile.hasnote .si{width:36px!important;height:36px!important}.stile.hasnote.hasph .sem{width:80%!important;height:40%!important}.stile.hasnote small{line-height:1.2}
+@media(max-width:600px){.stile.hasph .sem,.stile.hasph .sph{height:54px!important}.stile.hasnote.hasph .sem,.stile.hasnote.hasph .sph{height:40px!important}.sgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}.stile .sem{width:52px;height:52px}.stile .si{width:50px;height:50px}.stile .snm{font-size:12.5px}}
+.stile.hasnote{gap:3px!important;padding-top:4px;padding-bottom:4px}.stile.hasnote .sem{width:38px!important;height:38px!important}.stile.hasnote .si{width:36px!important;height:36px!important}.stile.hasnote.hasph .sem,.stile.hasnote.hasph .sph{height:46px!important}.stile.hasnote small{line-height:1.2}
 .spn .stile.done{border-color:var(--line);color:var(--ink)}
 .spn .stile.on{border-color:#e5677a;box-shadow:inset 0 0 0 2px #e5677a}
 .spn .stile.sel{background:#fff;box-shadow:0 0 0 3px var(--ink)}
@@ -732,9 +736,9 @@ function rebuild(){
   else if(d.kind==='set'&&sc==='p'&&id==='settings')st=d;
   else if(d.kind==='gmap'&&typeof d.ev==='string')(sc==='s'?gmap:oldg)[d.ev]={gid:str(d.gid,300),cal:str(d.cal,300),sig:str(d.sig,20000),lock:num(d.lock)};
   else if(d.kind==='gcfg'&&sc==='s'&&id==='gcfg')gc=d;
-  else if(d.kind==='slist')slists[id]={id,name:str(d.name,40)||'買い物',created:num(d.created),sc};
+  else if(d.kind==='slist')slists[id]={id,name:str(d.name,40)||'買い物',created:num(d.created),color:str(d.color,9),sc};
   else if(d.kind==='sitem'&&typeof d.list==='string'&&typeof d.key==='string')sitems[id]={id,list:str(d.list,80),key:str(d.key,40),name:str(d.name,40),em:str(d.em,16),note:str(d.note,60),need:d.need!==false,at:num(d.at),doneAt:num(d.doneAt),by:str(d.by,200),sc};
-  else if(d.kind==='sx'&&str(d.name,40))sxs[id]={id,name:str(d.name,40),ic:str(d.ic,20),photo:str(d.photo,80),hide:d.hide===true?true:d.hide===false?false:null,who:Array.isArray(d.who)?d.who.filter(w=>WHOS.includes(w)):[],disp:str(d.disp,60)};
+  else if(d.kind==='sx'&&str(d.name,40))sxs[id]={id,name:str(d.name,40),ic:str(d.ic,20),photo:str(d.photo,80),hide:d.hide===true?true:d.hide===false?false:null,who:Array.isArray(d.who)?d.who.filter(w=>WHOS.includes(w)):[],disp:str(d.disp,60),shop:str(d.shop,20)};
   else if(d.kind==='scat'&&str(d.name,40))scats[id]={id,name:str(d.name,40),em:str(d.em,16),cat:str(d.cat,20)||'マイアイテム',created:num(d.created)};
   else if(d.kind==='icmap'&&id==='icmap'&&d.map&&typeof d.map==='object'){for(const [k,v] of Object.entries(d.map))if(EVI[k]&&LK.includes(v))icmap[k]=v;if(Array.isArray(d.order))icord=d.order.filter(k=>EVI[k])}
   else if(d.kind==='period'&&sc==='p'&&DRE.test(d.start))per[id]={start:d.start,end:DRE.test(d.end)&&d.end>=d.start?d.end:''};
@@ -1159,6 +1163,13 @@ const SCAT=[["野菜・果物", [["キャベツ", "leaf"], ["レタス", "leaf"]
 const SIK=["leaf", "tomato", "cucumber", "carrot", "onion", "potato", "broccoli", "mushroom", "eggplant", "pepper", "sprout", "garlic", "banana", "apple", "strawberry", "orange", "lemon", "avocado", "meat", "chicken", "bacon", "sausage", "fish", "sushi", "shrimp", "egg", "milk", "yogurt", "cheese", "butter", "tofu", "natto", "rice", "noodle", "cereal", "bread", "pasta", "soy", "ketchup", "mayo", "jar", "shaker", "oil", "water", "tea", "coffee", "juice", "beer", "soda", "cookie", "choco", "icecream", "toilet", "kitchen", "tissue", "wrap", "trash", "detergent", "shampoo", "toothbrush", "battery", "diaper", "wipes", "babybottle"];
 const skey=n=>{let h=5381;for(const c of n)h=((h*33)^c.codePointAt(0))>>>0;return'k'+h.toString(36)};
 const WHOS=['w','m','b'];
+const TPAL=['#c9b6f4','#a8dcb0','#ffbb8a','#9fc8f2','#f5d76e'];
+const hcol=s=>{let x=0;for(const c of s)x=(x*31+c.codePointAt(0))>>>0;return TPAL[x%TPAL.length]};
+const listCol=l=>l&&(l.color||TPAL[Object.values(S.slists||{}).sort((a,b)=>a.created-b.created).indexOf(l)%TPAL.length])||TPAL[0];
+const tagCol=t=>{const t0=String(t).split('・')[0],l=Object.values(S.slists||{}).find(x=>x.name===t0);if(l)return listCol(l);const ts=allTags().sort(),i=ts.indexOf(t0);return i<0?hcol(t0):TPAL[(i+3)%TPAL.length]};
+const tagList=sh=>sh&&sh.startsWith('L:')?(S.slists||{})[sh.slice(2)]:null;
+const tagName=sh=>{if(!sh)return'';if(sh.startsWith('L:')){const l=tagList(sh);return l?l.name:''}return sh};
+const allTags=()=>[...new Set(Object.values(S.sxs).map(x=>x.shop).filter(s=>s&&!s.startsWith('L:')))];
 const ALLL={id:'all',name:'すべて',all:true};
 const curList=()=>{const ls=S.slists||{};if(!S.slist||S.slist==='all')return ALLL;return ls[S.slist]||ALLL};
 const shopSc0=()=>S.mode==='local'?'p':'s';
@@ -1171,12 +1182,12 @@ const DEFN={};SCAT.forEach(([,a])=>a.forEach(([n,k])=>DEFN[n]=k));
 function fallbackIco(name){let x=0;for(const c of name)x=(x*31+c.codePointAt(0))>>>0;const c=SPAL[x%SPAL.length],ch=esc([...name][0]||'?');
  return`<svg class="si" viewBox="0 0 24 24"><path d="M8.6 7.4V6.2a3.4 3.4 0 0 1 6.8 0v1.2" fill="none" stroke="#2b3150" stroke-width="1.6" stroke-linecap="round"/><path d="M5.2 8.2h13.6l-.9 11a1.8 1.8 0 0 1-1.8 1.6H7.9a1.8 1.8 0 0 1-1.8-1.6z" fill="${c}" stroke="#2b3150" stroke-width="1.6" stroke-linejoin="round"/><circle cx="8.7" cy="10.8" r=".75" fill="#2b3150"/><circle cx="15.3" cy="10.8" r=".75" fill="#2b3150"/><text x="12" y="17.9" text-anchor="middle" font-size="7.2" font-weight="900" fill="#2b3150" font-family="Lato,'Noto Sans JP',sans-serif">${ch}</text></svg>`}
 function sicoH(name,em){const r=sico(name,em);if(r.photo)return`<img class="sph" src="${BLOB(r.photo)}" alt="" loading="lazy">`;if(r.ic)return`<svg class="si"><use href="#s-${esc(r.ic)}"/></svg>`;return fallbackIco(name)}
-const stile=(name,em,cls,attrs,note)=>{const w=(sx(name)||{}).who||[];return`<button class="stile ${cls}${note?' hasnote':''}${sico(name,em).photo?' hasph':''}${S.ssel&&S.ssel.has(name)?' sel':''}" ${attrs}>${w.length?`<span class="swho">${w.map(pic).join('')}</span>`:''}<span class="sem">${sicoH(name,em)}</span><span class="snm">${esc(dn(name))}</span>${note?`<small>${esc(note)}</small>`:''}</button>`};
+const stile=(name,em,cls,attrs,note,tag)=>{tag=tagName((sx(name)||{}).shop)||tag;return`<button class="stile ${cls}${note?' hasnote':''}${sico(name,em).photo?' hasph':''}${S.ssel&&S.ssel.has(name)?' sel':''}" ${attrs}>${tag?`<span class="stag" style="background:${tagCol(tag)}">${esc(tag)}</span>`:''}<span class="sem">${sicoH(name,em)}</span><span class="snm">${esc(dn(name))}</span>${note?`<small>${esc(note)}</small>`:''}</button>`};
 function renderShop(){
  const L=curList(),its=Object.values(S.sitems).filter(x=>L.all||x.list===L.id);
  let need=its.filter(x=>x.need).sort((a,b)=>a.at-b.at),done=its.filter(x=>!x.need&&x.doneAt).sort((a,b)=>b.doneAt-a.doneAt);
  if(L.all){const g=new Map();for(const x of need){const o=g.get(x.key);if(o){o.ls.add(x.list);if(!o.note&&x.note)o.note=x.note}else g.set(x.key,{...x,ls:new Set([x.list])})}
-  need=[...g.values()].map(x=>({...x,note:[x.note,...[...x.ls].map(lname2).filter(Boolean)].filter(Boolean).join(' ・ ')}));
+  need=[...g.values()].map(x=>({...x,tag:[...x.ls].map(lname2).filter(Boolean).join('・')}));
   const sd=new Set();done=done.filter(x=>!sd.has(x.key)&&sd.add(x.key))}
  done=done.slice(0,16);
  const act=new Set(need.map(x=>x.key)),q=(S.sq||'').trim();
@@ -1185,10 +1196,10 @@ function renderShop(){
  const match=n=>!q||n.includes(q);
  const lists=Object.values(S.slists).sort((a,b)=>a.created-b.created);
  return`<div class="shop">
- <div class="shead"><div class="slsel"><button class="pill${L.all?' pri':''}" data-sl="all">すべて</button>${lists.map(l=>`<button class="pill${l.id===L.id?' pri':''}" data-sl="${esc(l.id)}">${esc(l.name)}</button>`).join('')}<button class="pill" data-sladd aria-label="リストを追加">${ico('plus')}</button></div>
+ <div class="shead"><div class="slsel"><button class="pill${L.all?' pri':''}" data-sl="all">すべて</button>${lists.map(l=>`<button class="pill${l.id===L.id?' pri':''}" data-sl="${esc(l.id)}"><i class="ldot" style="background:${listCol(l)}"></i>${esc(l.name)}</button>`).join('')}<button class="pill" data-sladd aria-label="リストを追加">${ico('plus')}</button></div>
  <div class="sqrow"><label class="sadd">${ico('search')}<input id="sQ" placeholder="アイテムを探す・追加" value="${esc(q)}" autocomplete="off" enterkeyhint="done"></label><button class="pill${S.ssel?' pri':''}" data-ssel>${S.ssel?'やめる':'選択'}</button></div></div>
  <section class="spn sp-need"><div class="ssh"><b>買うもの</b><span class="jp">${need.length}件 ・ 買ったらタップで消す。長押しでメモ</span></div>
- ${need.length?`<div class="sgrid">${need.map(x=>stile(x.name,x.em,'need',`data-sbuy="${esc(x.id)}"`,x.note)).join('')}</div>`:`<p class="sempty">買うものはありません。下から選ぶと追加されます</p>`}</section>
+ ${need.length?`<div class="sgrid">${need.map(x=>stile(x.name,x.em,'need',`data-sbuy="${esc(x.id)}"`,x.note,x.tag)).join('')}</div>`:`<p class="sempty">買うものはありません。下から選ぶと追加されます</p>`}</section>
  ${done.length?`<section class="srec spn sp-rec"${q?' hidden':''}><div class="ssh"><b>最近買ったもの</b><span class="jp">タップでもう一度</span></div><div class="sgrid">${done.filter(x=>!act.has(x.key)).map(x=>stile(x.name,x.em,'done',`data-sadd="${esc(x.name)}" data-em="${esc(x.em)}"`)).join('')}</div></section>`:''}
  ${cats.map(([c,a],ci)=>`<section class="scg spn sp-c${c==='マイアイテム'?'my':ci%4}"><div class="ssh"><b>${esc(c)}</b></div><div class="sgrid">${a.map(([n,e])=>stile(n,e,act.has(skey(n))?'on':'',`data-sadd="${esc(n)}" data-em="${esc(e)}"`)).join('')}</div></section>`).join('')}
  ${arc.length?`<details class="sarc spn sp-arc"><summary><b>アーカイブ</b><span class="jp">${arc.length}件 ・ タップで戻す</span></summary><div class="sgrid">${arc.map(([n,e])=>stile(n,e,'arc',`data-sunarc="${esc(n)}"`)).join('')}</div></details>`:''}
@@ -1198,7 +1209,7 @@ function renderShop(){
 }
 function listDoc(){let L=curList();if(L.all)return{id:'all',sc:shopSc0()};if(L.virtual){write(S.mode==='local'?'p':'s','sl1',{kind:'slist',name:L.name,created:Date.now()});L=S.slists.sl1}return L}
 function shopAdd(name,em){const L=listDoc(),k=skey(name),id='si_'+L.id+'_'+k,ex=S.sitems[id];
- if(L.id==='all'){const any=Object.values(S.sitems).find(x=>x.key===k&&x.need);if(any){shopBuy(any.id);return}}
+ if(L.id==='all'){const any=Object.values(S.sitems).find(x=>x.key===k&&x.need);if(any){shopBuy(any.id);return}const tl=tagList((sx(name)||{}).shop);if(tl){shopPut(name,em,tl.id);render();return}}
  if(ex&&ex.need){shopBuy(id);return}
  write(L.sc||'s',id,{kind:'sitem',list:L.id,key:k,name,em:em||'',note:ex?ex.note:'',need:true,at:Date.now(),doneAt:0,by:S.uid});render()}
 function shopSame(x){return Object.values(S.sitems).filter(y=>y.need&&y.key===x.key&&(curList().all||y.id===x.id||y.list==='all'))}
@@ -1210,25 +1221,27 @@ function shopBuy(id){const x=S.sitems[id];if(!x)return;const t=Date.now();for(co
 function shopNew(){const n=(S.sq||'').trim().slice(0,40);if(!n)return;const known=DEFN[n]||Object.values(S.scats).some(x=>x.name===n);
  if(known){if((sx(n)||{}).hide)sxSave(n,{hide:false});S.sq='';shopAdd(n,'');return}itemEdit(n,true)}
 const shopSc=()=>S.mode==='local'?'p':'s';
-function sxSave(n,patch){const id='sx_'+skey(n),o=S.sxs[id]||{};const d={kind:'sx',name:n,ic:o.ic||'',photo:o.photo||'',hide:o.hide==null?null:o.hide,who:o.who||[],disp:o.disp||'',...patch};write(S.where[id]||shopSc(),id,d)}
+function sxSave(n,patch){const id='sx_'+skey(n),o=S.sxs[id]||{};const d={kind:'sx',name:n,ic:o.ic||'',photo:o.photo||'',hide:o.hide==null?null:o.hide,who:o.who||[],disp:o.disp||'',shop:o.shop||'',...patch};write(S.where[id]||shopSc(),id,d)}
 const BABY=new Set((SCAT.find(([c])=>c==='ベビー')||[,[]])[1].map(([n])=>n));
 const isArc=n=>{const h=(sx(n)||{}).hide;return h==null?BABY.has(n):h};
 const dn=n=>(sx(n)||{}).disp||n;
 let IE=null;
 function itemEdit(name,isNew){const cu=Object.values(S.scats).find(x=>x.name===name),def=!!DEFN[name];const o=sx(name)||{};
- IE={name,isNew,cu,def,ic:o.ic||(cu&&SI_OK(cu.em)?cu.em:'')||DEFN[name]||'',photo:o.photo||'',up:0,who:[...(o.who||[])],name2:o.disp||null};
+ IE={name,isNew,cu,def,ic:o.ic||(cu&&SI_OK(cu.em)?cu.em:'')||DEFN[name]||'',photo:o.photo||'',up:0,who:[...(o.who||[])],name2:o.disp||null,shop:o.shop||''};
  $('box').className='box iebox';paintIE();$('dlg').classList.add('on')}
 function paintIE(){const x=IE,cur=x.ic||'none';
  $('box').innerHTML=`<h2>${x.isNew?'アイテムを追加':'アイテムを編集'}</h2>
  <div class="iehd"><span class="iepv">${x.photo?`<img class="sph" src="${BLOB(x.photo)}" alt="">`:x.ic&&x.ic!=='none'?`<svg class="si"><use href="#s-${esc(x.ic)}"/></svg>`:fallbackIco(x.name)}</span>
  <textarea class="inp ienm2" id="ieNm" maxlength="60" rows="2" placeholder="アイテム名（改行できます）">${esc(x.name)}</textarea></div>
- <span class="jp">だれ用（右上にマークが出ます）</span><div class="iewho">${WHOS.map(w=>`<button class="chip${x.who.includes(w)?' on':''}" data-iew="${w}" aria-pressed="${x.who.includes(w)}">${pic(w)}</button>`).join('')}</div>
+ <span class="jp">お店のタグ（リストを作ると自動でできます・カードの右上に出ます）</span><div class="ietags">${Object.values(S.slists||{}).filter(l=>!l.virtual).sort((a,b)=>a.created-b.created).map(l=>`<button class="ietag" data-ietag="L:${esc(l.id)}" aria-pressed="${x.shop==='L:'+l.id}" style="background:${listCol(l)}">${esc(l.name)}</button>`).join('')}${[...new Set([...allTags(),...(x.shop&&!x.shop.startsWith('L:')?[x.shop]:[])])].map(t=>`<button class="ietag" data-ietag="${esc(t)}" aria-pressed="${t===x.shop}" style="background:${tagCol(t)}">${esc(t)}</button>`).join('')}${x.tagNew?`<input class="inp ietagin" id="ieShop" maxlength="20" placeholder="新しいタグ">`:`<button class="ietag add" data-ietagadd>＋ 新しいタグ</button>`}</div>
  ${ASSETS?`<div class="ieph"><label class="pill">${ico('img')}${x.photo?'写真を変える':'商品写真を登録'}<input type="file" accept="image/*" id="ieIn" hidden></label>${x.photo?`<button class="pill" data-iephx>写真を外す</button>`:''}${x.up?'<span class="jp">アップロード中…</span>':''}</div>`:''}
  <span class="jp">アイコン${x.photo?'（写真があるときは写真を優先して表示）':''}</span>
  <div class="iegrid"><button class="ieic${cur==='none'?' on':''}" data-ieic="none" aria-label="なし">${fallbackIco(x.name)}</button>${SIK.map(k=>`<button class="ieic${cur===k?' on':''}" data-ieic="${k}" aria-label="${k}"><svg class="si"><use href="#s-${k}"/></svg></button>`).join('')}</div>
  <div class="btns">${x.isNew?'':`<button class="pill" id="ieArc">アーカイブ</button>${x.def?'':`<button class="pill danger" id="ieDel">削除</button>`}`}<span style="flex:1"></span><button class="pill" id="dNo">キャンセル</button><button class="pill pri" id="dOk">${x.isNew?'追加':'保存'}</button></div>`;
  $('dNo').onclick=()=>{$('dlg').classList.remove('on');IE=null};
- const nm=$('ieNm');if(nm)nm.oninput=()=>{x.name2=nm.value};if(nm&&x.name2!=null)nm.value=x.name2;
+ const nm=$('ieNm');if(nm)nm.oninput=()=>{x.name2=nm.value};{const sp=$('ieShop');if(sp){sp.oninput=()=>{x.shop=sp.value};setTimeout(()=>sp.focus(),20)}}
+ $('box').querySelectorAll('[data-ietag]').forEach(b=>b.onclick=()=>{const t=b.dataset.ietag;x.shop=x.shop===t?'':t;x.tagNew=false;x.name2=nm?nm.value:null;paintIE()});
+ {const ta=$('box').querySelector('[data-ietagadd]');if(ta)ta.onclick=()=>{x.tagNew=true;x.shop='';x.name2=nm?nm.value:null;paintIE()}}if(nm&&x.name2!=null)nm.value=x.name2;
  $('box').querySelectorAll('[data-ieic]').forEach(b=>b.onclick=()=>{x.ic=b.dataset.ieic;x.name2=nm?nm.value:null;paintIE()});
  $('box').querySelectorAll('[data-iew]').forEach(b=>b.onclick=()=>{const w=b.dataset.iew;x.who=x.who.includes(w)?x.who.filter(v=>v!==w):WHOS.filter(v=>v===w||x.who.includes(v));x.name2=nm?nm.value:null;paintIE()});
  const ar=$('ieArc');if(ar)ar.onclick=()=>{$('dlg').classList.remove('on');sxSave(x.name,{hide:true});IE=null;render();toast('Archived','アーカイブしました（一番下から戻せます）')};
@@ -1246,7 +1259,8 @@ function paintIE(){const x=IE,cur=x.ic||'none';
    const ok=skey(x.name);Object.values(S.sitems).filter(s=>s.name===x.name||s.key===ok).forEach(s=>{const nk=skey(n),nid='si_'+s.list+'_'+nk,d={...S.raw[s.sc][s.id],key:nk,name:n,em:SI_OK(x.ic)?x.ic:''};write(s.sc,s.id,null);write(s.sc,nid,d)})}
   if(!DEFN[n]){const id='sc_'+skey(n),c0=Object.values(S.scats).find(c=>c.name===n);write(S.where[id]||shopSc(),id,{kind:'scat',name:n,em:SI_OK(x.ic)?x.ic:'',cat:'マイアイテム',created:c0?c0.created:x.cu?x.cu.created:Date.now()})}
   const ic2=x.ic==='none'?'none':(x.ic===DEFN[n]?'':x.ic);
-  if(ic2||x.photo||sx(n)||disp||x.who.length||BABY.has(n))sxSave(n,{ic:ic2,photo:x.photo,hide:false,who:x.who,disp});
+  let shop=(x.shop||'').trim().slice(0,20);{const ln=Object.values(S.slists||{}).find(l=>!l.virtual&&l.name===shop);if(ln)shop='L:'+ln.id}
+  if(ic2||x.photo||sx(n)||disp||shop||BABY.has(n))sxSave(n,{ic:ic2,photo:x.photo,hide:false,who:[],disp,shop});
   IE=null;if(x.isNew){S.sq='';shopAdd(n,SI_OK(x.ic)?x.ic:'')}else{render();if(ren)toast('名前を変更',`「${n}」にしました`)}};
 }
 function shopNote(id){const x=S.sitems[id];if(!x)return;
@@ -1258,9 +1272,10 @@ function shopNote(id){const x=S.sitems[id];if(!x)return;
  const se=$('sEd');if(se)se.onclick=()=>{$('dlg').classList.remove('on');setTimeout(()=>itemEdit(x.name,false),60)};
 }
 function listEdit(lid){const l=(S.slists||{})[lid];if(!l)return;
- $('box').className='box';$('box').innerHTML=`<h2>リストを編集</h2><input class="inp" id="sLn" maxlength="40"><div class="btns"><button class="pill danger" id="sLd">${ico('trash')}削除</button><span style="flex:1"></span><button class="pill" id="dNo">キャンセル</button><button class="pill pri" id="dOk">保存</button></div>`;
+ let lc=listCol(l);$('box').className='box';$('box').innerHTML=`<h2>リストを編集</h2><input class="inp" id="sLn" maxlength="40"><span class="jp" style="display:block;margin-top:12px">色</span><div class="lcols">${TPAL.map(c=>`<button class="lcol" data-lc="${c}" style="background:${c}" aria-pressed="${c===lc}"></button>`).join('')}</div><div class="btns"><button class="pill danger" id="sLd">${ico('trash')}削除</button><span style="flex:1"></span><button class="pill" id="dNo">キャンセル</button><button class="pill pri" id="dOk">保存</button></div>`;
  $('dlg').classList.add('on');$('sLn').value=l.name;$('dNo').onclick=()=>$('dlg').classList.remove('on');
- $('dOk').onclick=()=>{const v=$('sLn').value.trim();if(!v)return;$('dlg').classList.remove('on');write(l.virtual?shopSc0():(S.where[lid]||shopSc0()),lid,{kind:'slist',name:v.slice(0,40),created:l.created||Date.now()});render()};
+ $('box').querySelectorAll('[data-lc]').forEach(b=>b.onclick=()=>{lc=b.dataset.lc;$('box').querySelectorAll('[data-lc]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ $('dOk').onclick=()=>{const v=$('sLn').value.trim();if(!v)return;$('dlg').classList.remove('on');write(l.virtual?shopSc0():(S.where[lid]||shopSc0()),lid,{kind:'slist',name:v.slice(0,40),created:l.created||Date.now(),color:lc});render()};
  $('sLd').onclick=()=>{$('dlg').classList.remove('on');dialog({title:`「${l.name}」を削除しますか？`,text:'このリストに入っているアイテムも消えます。',ok:'削除',danger:true,onOk:()=>{for(const y of Object.values(S.sitems))if(y.list===lid)write(y.sc,y.id,null);if(!l.virtual)write(S.where[lid]||shopSc0(),lid,null);S.slist='all';render()}})};
 }
 function shopNewList(){
