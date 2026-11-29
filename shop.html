@@ -434,7 +434,7 @@ input::-webkit-date-and-time-value{text-align:left}
 .sem{height:44px;width:44px;display:grid;place-items:center;flex:none}.si{width:42px;height:42px;display:block;overflow:visible}.sph{width:50px;height:50px;border-radius:10px;object-fit:cover;border:0;display:block;background:transparent}.stile.hasph .sem{width:50px;height:50px}
 .setup{max-width:460px}.gerr{color:var(--red);font-weight:900;font-size:13px}.gcals{display:grid;gap:8px;margin:10px 0}.gcal{font:inherit;text-align:left;border:2px solid var(--line);border-radius:14px;background:#fff;padding:10px 14px;display:grid;gap:2px;color:var(--ink);cursor:pointer}.gcal.on{background:var(--side)}.gacct{display:grid;gap:10px;margin:4px 0 10px}.gacct>div{display:grid;gap:2px}.ginv{display:flex;gap:8px;margin-top:8px}.ginv .inp{flex:1;min-width:0}
 .edfoot .edl{flex:none;color:var(--red)}@media(max-width:600px){.edfoot .meta{display:none}.edfoot{justify-content:flex-end}}
-.shoponly .seg,.shoponly #todayBtn,.shoponly #srchBtn,.shoponly #addTop,.shoponly #srch{display:none!important}
+.shoponly .app{grid-template-columns:minmax(0,1fr)!important}.shoponly .side,.shoponly #menuBtn,.shoponly .seg,.shoponly #todayBtn,.shoponly #srchBtn,.shoponly #addTop,.shoponly #srch{display:none!important}
 .shint{font-size:11px;color:var(--muted);text-align:center;margin:14px 0 0}.btns .pill.danger{color:var(--red)}.iel{display:block;margin:10px 0 2px;font-size:12px}.lnk{border:0;background:none;color:var(--ink);font:inherit;font-weight:900;text-decoration:underline;padding:0}
 .iebox{max-width:420px}.iehd{display:flex;align-items:center;gap:12px;margin:4px 0 12px}.iepv{width:56px;height:56px;border:2px solid var(--line);border-radius:16px;display:grid;place-items:center;background:#fff;flex:none}.iepv .si{width:40px;height:40px}.iepv .sph{width:48px;height:48px;border:0}.ienm{font-size:17px}.iehd .inp{flex:1}
 .ieph{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.ieph .pill{cursor:pointer}
@@ -453,8 +453,9 @@ input::-webkit-date-and-time-value{text-align:left}
 .ienm2{height:auto;min-height:54px;resize:none;line-height:1.35;padding-top:8px;padding-bottom:8px}.iewho{display:flex;gap:8px;margin:6px 0 12px}
 .sqrow{display:flex;gap:8px;align-items:center}.sqrow .sadd{flex:1;min-width:0}.sqrow .pill{height:48px}
 .spn,.shop section.spn,.shop details.spn{border-radius:20px;padding:12px 12px 14px;margin-top:12px!important}.spn .ssh{margin-top:0}
-.sp-need{background:#f7c3c9}.sp-rec{background:#fbe9c6}.sp-cmy{background:#cfe9ec}.sp-c0{background:#dcefe2}.sp-c1{background:#e6e0f6}.sp-c2{background:#dbe9f7}.sp-c3{background:#f9dfcf}.sp-arc{background:#ececf0}
+.sp-need{background:#f7c3c9}.sp-rec{background:#fbe9c6}.sp-cmy,.sp-c0,.sp-c1,.sp-c2,.sp-c3{background:#cfe9ec}.sp-arc{background:#ececf0}
 .spn .stile,.spn .stile.need,.spn .stile.done,.spn .stile.on{background:#fff}
+.stile.hasnote{gap:3px!important;padding-top:4px;padding-bottom:4px}.stile.hasnote .sem,.stile.hasnote.hasph .sem{width:34px!important;height:34px!important}.stile.hasnote .si{width:32px!important;height:32px!important}.stile.hasnote .sph{width:36px!important;height:36px!important}.stile.hasnote small{line-height:1.2}
 .spn .stile.done{border-color:var(--line);color:var(--ink)}
 .spn .stile.on{border-color:#e5677a;box-shadow:inset 0 0 0 2px #e5677a}
 .spn .stile.sel{background:#fff;box-shadow:0 0 0 3px var(--ink)}
@@ -1165,7 +1166,7 @@ const DEFN={};SCAT.forEach(([,a])=>a.forEach(([n,k])=>DEFN[n]=k));
 function fallbackIco(name){let x=0;for(const c of name)x=(x*31+c.codePointAt(0))>>>0;const c=SPAL[x%SPAL.length],ch=esc([...name][0]||'?');
  return`<svg class="si" viewBox="0 0 24 24"><path d="M8.6 7.4V6.2a3.4 3.4 0 0 1 6.8 0v1.2" fill="none" stroke="#2b3150" stroke-width="1.6" stroke-linecap="round"/><path d="M5.2 8.2h13.6l-.9 11a1.8 1.8 0 0 1-1.8 1.6H7.9a1.8 1.8 0 0 1-1.8-1.6z" fill="${c}" stroke="#2b3150" stroke-width="1.6" stroke-linejoin="round"/><circle cx="8.7" cy="10.8" r=".75" fill="#2b3150"/><circle cx="15.3" cy="10.8" r=".75" fill="#2b3150"/><text x="12" y="17.9" text-anchor="middle" font-size="7.2" font-weight="900" fill="#2b3150" font-family="Lato,'Noto Sans JP',sans-serif">${ch}</text></svg>`}
 function sicoH(name,em){const r=sico(name,em);if(r.photo)return`<img class="sph" src="${BLOB(r.photo)}" alt="" loading="lazy">`;if(r.ic)return`<svg class="si"><use href="#s-${esc(r.ic)}"/></svg>`;return fallbackIco(name)}
-const stile=(name,em,cls,attrs,note)=>{const w=(sx(name)||{}).who||[];return`<button class="stile ${cls}${sico(name,em).photo?' hasph':''}${S.ssel&&S.ssel.has(name)?' sel':''}" ${attrs}>${w.length?`<span class="swho">${w.map(pic).join('')}</span>`:''}<span class="sem">${sicoH(name,em)}</span><span class="snm">${esc(dn(name))}</span>${note?`<small>${esc(note)}</small>`:''}</button>`};
+const stile=(name,em,cls,attrs,note)=>{const w=(sx(name)||{}).who||[];return`<button class="stile ${cls}${note?' hasnote':''}${sico(name,em).photo?' hasph':''}${S.ssel&&S.ssel.has(name)?' sel':''}" ${attrs}>${w.length?`<span class="swho">${w.map(pic).join('')}</span>`:''}<span class="sem">${sicoH(name,em)}</span><span class="snm">${esc(dn(name))}</span>${note?`<small>${esc(note)}</small>`:''}</button>`};
 function renderShop(){
  const L=curList(),its=Object.values(S.sitems).filter(x=>L.all||x.list===L.id);
  let need=its.filter(x=>x.need).sort((a,b)=>a.at-b.at),done=its.filter(x=>!x.need&&x.doneAt).sort((a,b)=>b.doneAt-a.doneAt);
@@ -1231,6 +1232,7 @@ function paintIE(){const x=IE,cur=x.ic||'none';
  const del=$('ieDel');if(del)del.onclick=()=>{$('dlg').classList.remove('on');
   if(x.cu)write(x.cu.sc||S.where[x.cu.id]||shopSc(),x.cu.id,null);
   {const id='sx_'+skey(x.name);if(S.sxs[id])write(S.where[id],id,null)}
+  {const k=skey(x.name);for(const y of Object.values(S.sitems))if(y.key===k||y.name===x.name)write(y.sc,y.id,null)}
   IE=null;render();toast('削除',`「${x.name}」を削除しました`)};
  $('dOk').onclick=()=>{const raw=(nm?nm.value:x.name).replace(/\r/g,'').trim();let n=raw.replace(/\s*\n\s*/g,'').slice(0,40);if(!n)return;const disp=raw.includes('\n')?raw.replace(/\n{2,}/g,'\n').slice(0,60):'';$('dlg').classList.remove('on');
   const ren=!x.isNew&&n!==x.name;
