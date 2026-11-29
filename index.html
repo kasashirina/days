@@ -451,6 +451,14 @@ input::-webkit-date-and-time-value{text-align:left}
 .sarc{margin-top:18px}.sarc summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline;padding:6px 2px}.sarc summary::-webkit-details-marker{display:none}.sarc summary b{font-size:15px}.sarc .sgrid{margin-top:8px}
 .sselbar{position:sticky;bottom:10px;margin-top:16px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;box-shadow:0 6px 0 var(--line);z-index:5}.sselb{display:flex;gap:6px;flex-wrap:wrap;width:100%}
 .ienm2{height:auto;min-height:54px;resize:none;line-height:1.35;padding-top:8px;padding-bottom:8px}.iewho{display:flex;gap:8px;margin:6px 0 12px}
+.sqrow{display:flex;gap:8px;align-items:center}.sqrow .sadd{flex:1;min-width:0}.sqrow .pill{height:48px}
+.spn,.shop section.spn,.shop details.spn{border-radius:20px;padding:12px 12px 14px;margin-top:12px!important}.spn .ssh{margin-top:0}
+.sp-need{background:#f7c3c9}.sp-rec{background:#fbe9c6}.sp-cmy{background:#cfe9ec}.sp-c0{background:#dcefe2}.sp-c1{background:#e6e0f6}.sp-c2{background:#dbe9f7}.sp-c3{background:#f9dfcf}.sp-arc{background:#ececf0}
+.spn .stile,.spn .stile.need,.spn .stile.done,.spn .stile.on{background:#fff}
+.spn .stile.done{border-color:var(--line);color:var(--ink)}
+.spn .stile.on{border-color:#e5677a;box-shadow:inset 0 0 0 2px #e5677a}
+.spn .stile.sel{background:#fff;box-shadow:0 0 0 3px var(--ink)}
+.iebox .btns{flex-wrap:nowrap;gap:6px}.iebox .btns .pill{padding:0 12px;height:38px;font-size:13.5px}
 .stile.need{background:#f7b0b8}
 .stile.on{background:#fde3e6;border-color:#e88a96}
 .stile.done{background:#fff7ea;border-color:#c9bfa8;color:#6b6f88}
@@ -1170,15 +1178,15 @@ function renderShop(){
  const match=n=>!q||n.includes(q);
  const lists=Object.values(S.slists).sort((a,b)=>a.created-b.created);
  return`<div class="shop">
- <div class="shead"><div class="slsel"><button class="pill${L.all?' pri':''}" data-sl="all">すべて</button>${lists.map(l=>`<button class="pill${l.id===L.id?' pri':''}" data-sl="${esc(l.id)}">${esc(l.name)}</button>`).join('')}<button class="pill" data-sladd aria-label="リストを追加">${ico('plus')}</button><button class="pill${S.ssel?' pri':''}" data-ssel>${S.ssel?'選択をやめる':'まとめて選ぶ'}</button></div>
- <label class="sadd">${ico('search')}<input id="sQ" placeholder="アイテムを探す・追加" value="${esc(q)}" autocomplete="off" enterkeyhint="done"></label></div>
- <section><div class="ssh"><b>買うもの</b><span class="jp">${need.length}件 ・ 買ったらタップで消す。長押しでメモ</span></div>
+ <div class="shead"><div class="slsel"><button class="pill${L.all?' pri':''}" data-sl="all">すべて</button>${lists.map(l=>`<button class="pill${l.id===L.id?' pri':''}" data-sl="${esc(l.id)}">${esc(l.name)}</button>`).join('')}<button class="pill" data-sladd aria-label="リストを追加">${ico('plus')}</button></div>
+ <div class="sqrow"><label class="sadd">${ico('search')}<input id="sQ" placeholder="アイテムを探す・追加" value="${esc(q)}" autocomplete="off" enterkeyhint="done"></label><button class="pill${S.ssel?' pri':''}" data-ssel>${S.ssel?'やめる':'選択'}</button></div></div>
+ <section class="spn sp-need"><div class="ssh"><b>買うもの</b><span class="jp">${need.length}件 ・ 買ったらタップで消す。長押しでメモ</span></div>
  ${need.length?`<div class="sgrid">${need.map(x=>stile(x.name,x.em,'need',`data-sbuy="${esc(x.id)}"`,x.note)).join('')}</div>`:`<p class="sempty">買うものはありません。下から選ぶと追加されます</p>`}</section>
- ${done.length?`<section class="srec"${q?' hidden':''}><div class="ssh"><b>最近買ったもの</b><span class="jp">タップでもう一度</span></div><div class="sgrid">${done.filter(x=>!act.has(x.key)).map(x=>stile(x.name,x.em,'done',`data-sadd="${esc(x.name)}" data-em="${esc(x.em)}"`)).join('')}</div></section>`:''}
- ${cats.map(([c,a])=>`<section class="scg"><div class="ssh"><b>${esc(c)}</b></div><div class="sgrid">${a.map(([n,e])=>stile(n,e,act.has(skey(n))?'on':'',`data-sadd="${esc(n)}" data-em="${esc(e)}"`)).join('')}</div></section>`).join('')}
- ${arc.length?`<details class="sarc"><summary><b>アーカイブ</b><span class="jp">${arc.length}件 ・ タップで戻す</span></summary><div class="sgrid">${arc.map(([n,e])=>stile(n,e,'arc',`data-sunarc="${esc(n)}"`)).join('')}</div></details>`:''}
+ ${done.length?`<section class="srec spn sp-rec"${q?' hidden':''}><div class="ssh"><b>最近買ったもの</b><span class="jp">タップでもう一度</span></div><div class="sgrid">${done.filter(x=>!act.has(x.key)).map(x=>stile(x.name,x.em,'done',`data-sadd="${esc(x.name)}" data-em="${esc(x.em)}"`)).join('')}</div></section>`:''}
+ ${cats.map(([c,a],ci)=>`<section class="scg spn sp-c${c==='マイアイテム'?'my':ci%4}"><div class="ssh"><b>${esc(c)}</b></div><div class="sgrid">${a.map(([n,e])=>stile(n,e,act.has(skey(n))?'on':'',`data-sadd="${esc(n)}" data-em="${esc(e)}"`)).join('')}</div></section>`).join('')}
+ ${arc.length?`<details class="sarc spn sp-arc"><summary><b>アーカイブ</b><span class="jp">${arc.length}件 ・ タップで戻す</span></summary><div class="sgrid">${arc.map(([n,e])=>stile(n,e,'arc',`data-sunarc="${esc(n)}"`)).join('')}</div></details>`:''}
  <p class="shint">長押しでアイコン・写真・名前の変更やアーカイブができます</p>
- ${S.ssel?`<div class="sselbar"><b>${S.ssel.size}件</b><span class="jp">を入れるリスト</span><div class="sselb"><button class="pill" data-sput="all">すべて</button>${lists.map(l=>`<button class="pill" data-sput="${esc(l.id)}">${esc(l.name)}</button>`).join('')}</div></div>`:''}
+ ${S.ssel?`<div class="sselbar"><b>${S.ssel.size}件を選択中</b><span class="jp">リストへ入れる・移動</span><div class="sselb"><button class="pill" data-sput="all">すべて</button>${lists.map(l=>`<button class="pill" data-sput="${esc(l.id)}">${esc(l.name)}</button>`).join('')}</div><div class="sselb"><button class="pill" data-sarcsel>アーカイブ</button><button class="pill" data-ssel>やめる</button></div></div>`:''}
  </div>`;
 }
 function listDoc(){let L=curList();if(L.all)return{id:'all',sc:shopSc0()};if(L.virtual){write(S.mode==='local'?'p':'s','sl1',{kind:'slist',name:L.name,created:Date.now()});L=S.slists.sl1}return L}
@@ -1211,7 +1219,7 @@ function paintIE(){const x=IE,cur=x.ic||'none';
  ${ASSETS?`<div class="ieph"><label class="pill">${ico('img')}${x.photo?'写真を変える':'商品写真を登録'}<input type="file" accept="image/*" id="ieIn" hidden></label>${x.photo?`<button class="pill" data-iephx>写真を外す</button>`:''}${x.up?'<span class="jp">アップロード中…</span>':''}</div>`:''}
  <span class="jp">アイコン${x.photo?'（写真があるときは写真を優先して表示）':''}</span>
  <div class="iegrid"><button class="ieic${cur==='none'?' on':''}" data-ieic="none" aria-label="なし">${fallbackIco(x.name)}</button>${SIK.map(k=>`<button class="ieic${cur===k?' on':''}" data-ieic="${k}" aria-label="${k}"><svg class="si"><use href="#s-${k}"/></svg></button>`).join('')}</div>
- <div class="btns">${x.isNew?'':`<button class="pill" id="ieArc">アーカイブ</button>${x.def?'':`<button class="pill danger" id="ieDel">${ico('trash')}削除</button>`}`}<span style="flex:1"></span><button class="pill" id="dNo">キャンセル</button><button class="pill pri" id="dOk">${x.isNew?'追加':'保存'}</button></div>`;
+ <div class="btns">${x.isNew?'':`<button class="pill" id="ieArc">アーカイブ</button>${x.def?'':`<button class="pill danger" id="ieDel">削除</button>`}`}<span style="flex:1"></span><button class="pill" id="dNo">キャンセル</button><button class="pill pri" id="dOk">${x.isNew?'追加':'保存'}</button></div>`;
  $('dNo').onclick=()=>{$('dlg').classList.remove('on');IE=null};
  const nm=$('ieNm');if(nm)nm.oninput=()=>{x.name2=nm.value};if(nm&&x.name2!=null)nm.value=x.name2;
  $('box').querySelectorAll('[data-ieic]').forEach(b=>b.onclick=()=>{x.ic=b.dataset.ieic;x.name2=nm?nm.value:null;paintIE()});
@@ -1575,9 +1583,13 @@ $('cycNav').onclick=e=>{if(e.target.closest('[data-cycv]')){S.view='cycle';rende
 $('calNav').onclick=e=>{const t=e.target.closest('[data-tog]');if(t){const id=t.dataset.tog;const hs=new Set(S.set.hidden);hs.has(id)?hs.delete(id):hs.add(id);saveSet({hidden:[...hs]});return}
  const ec=e.target.closest('[data-ecal]');if(ec)calDialog(ec.dataset.ecal)};
 $('view').onclick=e=>{
- if(S.view==='shop'){if(Date.now()<sLPdone)return;const b=e.target.closest('[data-sbuy]');if(b){b.classList.add('pop');setTimeout(()=>shopBuy(b.dataset.sbuy),160);return}const a=e.target.closest('[data-sadd]');if(a){if(S.ssel){const n=a.dataset.sadd;S.ssel.has(n)?S.ssel.delete(n):S.ssel.add(n);render();return}shopAdd(a.dataset.sadd,a.dataset.em);return}const l=e.target.closest('[data-sl]');if(l){S.slist=l.dataset.sl;render();return}if(e.target.closest('[data-sladd]')){shopNewList();return}if(e.target.closest('[data-snew]')){shopNew();return}{const ua=e.target.closest('[data-sunarc]');if(ua){sxSave(ua.dataset.sunarc,{hide:false});render();return}}
+ if(S.view==='shop'){if(Date.now()<sLPdone)return;const b=e.target.closest('[data-sbuy]');if(b&&S.ssel){const n=(S.sitems[b.dataset.sbuy]||{}).name;if(n){S.ssel.has(n)?S.ssel.delete(n):S.ssel.add(n);render()}return}if(b){b.classList.add('pop');setTimeout(()=>shopBuy(b.dataset.sbuy),160);return}const a=e.target.closest('[data-sadd]');if(a){if(S.ssel){const n=a.dataset.sadd;S.ssel.has(n)?S.ssel.delete(n):S.ssel.add(n);render();return}shopAdd(a.dataset.sadd,a.dataset.em);return}const l=e.target.closest('[data-sl]');if(l){S.slist=l.dataset.sl;render();return}if(e.target.closest('[data-sladd]')){shopNewList();return}if(e.target.closest('[data-snew]')){shopNew();return}{const ua=e.target.closest('[data-sunarc]');if(ua){sxSave(ua.dataset.sunarc,{hide:false});render();return}}
  if(e.target.closest('[data-ssel]')){S.ssel=S.ssel?null:new Set();render();return}
- {const sp=e.target.closest('[data-sput]');if(sp&&S.ssel){const n=S.ssel.size;for(const nm of S.ssel)shopPut(nm,'',sp.dataset.sput);S.ssel=null;render();toast('Added',`${n}件を入れました`);return}}return}
+ {const sp=e.target.closest('[data-sput]');if(sp&&S.ssel){const n=S.ssel.size,to=sp.dataset.sput,cl=curList();let mv=0;
+  for(const nm of S.ssel){const k=skey(nm),src=Object.values(S.sitems).filter(y=>y.need&&y.key===k&&y.list!==to&&(cl.all||y.list===cl.id));
+   const keep=src[0];shopPut(nm,keep?keep.em:'',to);if(keep){const nid='si_'+to+'_'+k;for(const y of src)write(y.sc,y.id,null);const t=S.sitems[nid];if(t&&keep.note&&!t.note)write(t.sc,nid,{...S.raw[t.sc][nid],note:keep.note});mv++}}
+  S.ssel=null;render();toast(mv?'Moved':'Added',mv?`${n}件を移動しました`:`${n}件を入れました`);return}}
+ if(e.target.closest('[data-sarcsel]')&&S.ssel){const n=S.ssel.size;for(const nm of S.ssel)sxSave(nm,{hide:true});S.ssel=null;render();toast('Archived',`${n}件をアーカイブしました`);return}return}
  const pv=e.target.closest('.pth [data-view]');if(pv){openViewer(pv.dataset.view);return}
  if(Date.now()<guard)return;
  const ev=e.target.closest('[data-ev]');
