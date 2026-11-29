@@ -432,7 +432,7 @@ input::-webkit-date-and-time-value{text-align:left}
 .stile{aspect-ratio:1;border:2px solid var(--line);border-radius:16px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:6px 4px;color:var(--ink);transition:transform .15s,opacity .15s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;min-width:0}
 .stile:active{transform:scale(.96)}
 .sem{height:44px;width:44px;display:grid;place-items:center;flex:none}.si{width:42px;height:42px;display:block;overflow:visible}.sph{width:50px;height:50px;border-radius:10px;object-fit:cover;border:0;display:block;background:transparent}.stile.hasph .sem{width:50px;height:50px}
-.setup{max-width:460px}.gerr{color:var(--red);font-weight:900;font-size:13px}.gcals{display:grid;gap:8px;margin:10px 0}.gcal{font:inherit;text-align:left;border:2px solid var(--line);border-radius:14px;background:#fff;padding:10px 14px;display:grid;gap:2px;color:var(--ink);cursor:pointer}.gcal.on{background:var(--side)}.gacct{display:grid;gap:10px;margin:4px 0 10px}.gacct>div{display:grid;gap:2px}.ginv{display:flex;gap:8px;margin-top:8px}.ginv .inp{flex:1;min-width:0}
+.setup{max-width:460px}.gid{font-size:10px;word-break:break-all;opacity:.7}.gerr{color:var(--red);font-weight:900;font-size:13px}.gcals{display:grid;gap:8px;margin:10px 0}.gcal{font:inherit;text-align:left;border:2px solid var(--line);border-radius:14px;background:#fff;padding:10px 14px;display:grid;gap:2px;color:var(--ink);cursor:pointer}.gcal.on{background:var(--side)}.gacct{display:grid;gap:10px;margin:4px 0 10px}.gacct>div{display:grid;gap:2px}.ginv{display:flex;gap:8px;margin-top:8px}.ginv .inp{flex:1;min-width:0}
 .edfoot .edl{flex:none;color:var(--red)}@media(max-width:600px){.edfoot .meta{display:none}.edfoot{justify-content:flex-end}}
 .shoponly .app{grid-template-columns:minmax(0,1fr)!important}.shoponly .side,.shoponly #menuBtn,.shoponly .seg,.shoponly #todayBtn,.shoponly #srchBtn,.shoponly #addTop,.shoponly #srch{display:none!important}
 .stile{--ph:58px;display:grid!important;grid-template-rows:auto auto auto;align-content:center;justify-items:center;row-gap:4px!important;padding:6px 6px!important}
@@ -1047,7 +1047,7 @@ async function gSetup(err){
  if(step===3){
   if(!GT.email){try{GT.email=await gUserEmail();lset('dg-tok',JSON.stringify(GT))}catch(e){}}
   try{const cs=await gCalendars();const el=$('gCals');if(!el)return;
-   el.innerHTML=cs.length?cs.map(c=>`<button class="gcal${c.id===GCFG.cal?' on':''}" data-gcal="${esc(c.id)}" data-name="${esc(c.name)}"><b>${esc(c.name)}</b>${c.primary?'<span class="jp">メインのカレンダー</span>':''}</button>`).join(''):'<span class="jp">書き込めるカレンダーがありません</span>';
+   el.innerHTML=cs.length?cs.map(c=>`<button class="gcal${c.id===GCFG.cal?' on':''}" data-gcal="${esc(c.id)}" data-name="${esc(c.name)}"><b>${esc(c.name)}${c.id===DEF_CAL?' ✓ あなたたちのDays':''}</b><span class="jp gid">${esc(c.id)}</span></button>`).join(''):'<span class="jp">書き込めるカレンダーがありません</span>';
    el.onclick=e=>{const b=e.target.closest('[data-gcal]');if(!b)return;const changed=GCFG.cal!==b.dataset.gcal;GCFG.cal=b.dataset.gcal;GCFG.calName=b.dataset.name;gSaveCfg();lset('dg-calpicked','1');if(changed){lset('dg-sync','');lset('dg-cache','')}location.reload()};
   }catch(e){const el=$('gCals');if(el)el.innerHTML='<span class="gerr">カレンダーの一覧を読めませんでした</span>'}
  }
@@ -1725,7 +1725,7 @@ function schedSync(){}
 /* ---------- settings ---------- */
 function paintSet(){const el=$('gAcct');if(el)el.innerHTML=gAcctHTML()}
 function gAcctHTML(){if(S.mode==='local')return'<span class="jp">この端末だけで使っています</span>';
- const pend=OB.length;return`<div class="gacct"><div><b>${esc(GT&&GT.email||'')}</b><span class="jp">ログイン中のGoogleアカウント</span></div><div><b>${esc(GCFG.calName||GCFG.cal)}</b><span class="jp">予定を入れているGoogleカレンダー${pend?` ・ 未送信 ${pend}件`:''}</span></div></div>`}
+ const pend=OB.length;return`<div class="gacct"><div><b>${esc(GT&&GT.email||'')}</b><span class="jp">ログイン中のGoogleアカウント</span></div><div><b>${esc(GCFG.calName||GCFG.cal)}</b><span class="jp">予定を入れているGoogleカレンダー${pend?` ・ 未送信 ${pend}件`:''} ・ 予定${Object.values(DOCS).filter(d=>d&&d.kind==='ev').length}件</span><span class="jp gid">${esc(GCFG.cal)}</span></div></div>`}
 function lnRows(){return LORD().map(([k,n],i,a)=>`<div class="ln c-${k}" data-key="${k}"><i></i><input data-ln="${k}" maxlength="20" placeholder="${n}" aria-label="${n}"><button class="mv" data-mv="${k}" data-d="-1" aria-label="上へ"${i===0?' disabled':''}>${ico('up')}</button><button class="mv" data-mv="${k}" data-d="1" aria-label="下へ"${i===a.length-1?' disabled':''}><svg class="i" style="transform:rotate(180deg)"><use href="#i-up"/></svg></button></div>`).join('')}
 function lnFill(el){el.innerHTML=lnRows();for(const i of el.querySelectorAll('[data-ln]'))i.value=S.lnames[i.dataset.ln]||''}
 function sortable(box,sel,done){
