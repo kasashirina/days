@@ -801,7 +801,7 @@ function gLoad(){
  if(!GCFG.cid){GCFG.cid=DEF_CID;ch=true}
  if(!GCFG.cal&&!lget('dg-calpicked')){GCFG.cal=DEF_CAL;GCFG.calName='';ch=true}
  if(u.get('cid')){GCFG.cid=u.get('cid').trim();ch=true}
- if(u.get('cal')&&!GCFG.cal){GCFG.cal=u.get('cal').trim();GCFG.calName='';ch=true}
+ if(u.get('cal')&&GCFG.cal!==u.get('cal').trim()){GCFG.cal=u.get('cal').trim();GCFG.calName='';lset('dg-sync','');lset('dg-cache','');ch=true}
  if(ch)gSaveCfg();
 }
 const gSaveCfg=()=>lset('dg-cfg',JSON.stringify(GCFG));
@@ -1053,7 +1053,7 @@ async function gSetup(err){
 }
 function gSignOut(){
  try{if(GT&&GT.tok)fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(GT.tok),{method:'POST'})}catch(e){}
- for(const k of ['dg-tok','dg-sync','dg-cache','dg-p','dg-ob','dg-pdirty','dg-phf'])try{localStorage.removeItem(k)}catch(e){}
+ for(const k of ['dg-tok','dg-sync','dg-cache','dg-p','dg-ob','dg-pdirty','dg-phf','dg-calpicked'])try{localStorage.removeItem(k)}catch(e){}
  GCFG.cal='';GCFG.calName='';gSaveCfg();location.reload();
 }
 const inviteURL=()=>BASE()+'?cid='+encodeURIComponent(GCFG.cid)+'&cal='+encodeURIComponent(GCFG.cal);
