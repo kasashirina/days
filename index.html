@@ -548,6 +548,12 @@ input::-webkit-date-and-time-value{text-align:left}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .bar,.bar *,.dc .n,.wc,.wc *{letter-spacing:0}
+/* 祝日名：シンプル表示とスマホでは日付の下に出す */
+.simple .dc .hn{display:block;position:absolute;left:0;right:0;top:38px;padding:0;text-align:center;font-size:10px;line-height:12px;color:#e0525e;text-overflow:clip}
+.simple .wk.holwk{--hx:11px}.simple .wk.holwk .hm{margin-top:11px}
+.dc.out .hn{opacity:.4}
+.dc.ho.sa:not(.td) .n{color:var(--red)}.simple .dc.ho.sa:not(.td) .n{color:#e0525e}
+@media(max-width:600px){.dc .hn,.simple .dc .hn{display:block;position:absolute;left:0;right:0;top:27px;padding:0;text-align:center;font-size:8px;line-height:10px;letter-spacing:-.02em;text-overflow:clip}.simple .dc .hn{top:32px}.wk.holwk,.simple .wk.holwk{--hx:10px}.wk.holwk .hm,.simple .wk.holwk .hm{margin-top:10px}}
 </style>
 </head>
 <body>
@@ -1461,7 +1467,7 @@ function renderMonth(){
   }
   for(let i=0;i<7;i++)if(CYM[ds(addD(ws,i))])hasCy=true;
   over.forEach((n,i)=>{if(n)bars+=`<button class="more" style="grid-column:${i+1};grid-row:3" data-day="${ds(addD(ws,i))}">+${n}</button>`});
-  h+=`<div class="wk" style="grid-template-rows:calc(var(--nr) + ${hasHM?(MOB?14:16):0}px) auto minmax(${over.some(n=>n)?'var(--mr)':hasCy?'14px':'4px'},1fr)">${cells}${bars}</div>`;
+  h+=`<div class="wk${cells.includes('class="hn"')?' holwk':''}" style="grid-template-rows:calc(var(--nr) + var(--hx,0px) + ${hasHM?(MOB?14:16):0}px) auto minmax(${over.some(n=>n)?'var(--mr)':hasCy?'14px':'4px'},1fr)">${cells}${bars}</div>`;
  }
  const order=[0,1,2,3,4,5,6].map(i=>(i+ws0)%7);
  return`<div class="calbox" id="calbox"><div class="wkh">${order.map(i=>`<span class="${i===0?'su':i===6?'sa':''}">${S.set.look!=='pop'?WJ[i]:WD[i]}</span>`).join('')}</div><div class="wks" id="wks">${h}</div></div>`;
