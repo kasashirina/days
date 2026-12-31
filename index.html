@@ -455,6 +455,7 @@ input::-webkit-date-and-time-value{text-align:left}
 .stile{aspect-ratio:1;border:2px solid var(--line);border-radius:16px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:6px 4px;color:var(--ink);transition:transform .15s,opacity .15s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;min-width:0}
 .stile:active{transform:scale(.96)}
 .sem{height:44px;width:44px;display:grid;place-items:center;flex:none}.si{width:42px;height:42px;display:block;overflow:visible}.sph{width:50px;height:50px;border-radius:10px;object-fit:cover;border:0;display:block;background:transparent}.stile.hasph .sem{width:50px;height:50px}
+.gbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;max-width:728px;margin:12px auto 0;width:calc(100% - 32px);box-sizing:border-box;padding:10px 14px;border:2px solid var(--line);border-radius:16px;background:#fff4ca;color:var(--ink)}.gbar[hidden]{display:none}.gbar>span{flex:1 1 200px;min-width:0;display:grid;gap:2px;font-size:14px;line-height:1.5}.gbar .jp{font-size:12px;white-space:normal;color:var(--ink);line-height:1.5}.gbar .gbt{display:flex;flex-wrap:wrap;gap:8px}.gbar .pill{height:44px}
 .setup{max-width:460px}.gid{font-size:10px;word-break:break-all;opacity:.7}.gerr{color:var(--red);font-weight:900;font-size:13px}.gcals{display:grid;gap:8px;margin:10px 0}.gcal{font:inherit;text-align:left;border:2px solid var(--line);border-radius:14px;background:#fff;padding:10px 14px;display:grid;gap:2px;color:var(--ink);cursor:pointer}.gcal.on{background:var(--side)}.gacct{display:grid;gap:10px;margin:4px 0 10px}.gacct>div{display:grid;gap:2px}.ginv{display:flex;gap:8px;margin-top:8px}.ginv .inp{flex:1;min-width:0}
 .edfoot .edl{flex:none;color:var(--red)}@media(max-width:600px){.edfoot .meta{display:none}.edfoot{justify-content:flex-end}}
 .shoponly .app{grid-template-columns:minmax(0,1fr)!important}.shoponly .side,.shoponly #menuBtn,.shoponly .seg,.shoponly #todayBtn,.shoponly #srchBtn,.shoponly #addTop,.shoponly #srch{display:none!important}
@@ -590,6 +591,7 @@ input::-webkit-date-and-time-value{text-align:left}
    <button class="sq add addtop" id="addTop" aria-label="New event" title="予定を追加"><svg class="i"><use href="#i-plus"/></svg></button>
   </div>
   <label class="srch" id="srch" hidden><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Search events ・ 予定を探す" autocomplete="off"></label>
+  <div class="gbar" id="gbar" role="status" hidden></div>
   <div id="view"></div>
  </main>
 </div>
@@ -844,26 +846,56 @@ const DIR=()=>location.pathname.replace(/[^/]*$/,'');
 const BASE=()=>location.origin+location.pathname.replace(/index\.html$/,'');
 const tokOk=()=>!!(GT&&GT.tok&&Date.now()<GT.exp-60000);
 
-/* ---- sign in (redirect flow: works inside the home-screen app) ---- */
-function gAuth(silent){
- const st=Math.random().toString(36).slice(2);lset('dg-state',st);lset('dg-ret',location.pathname+location.search);lset('dg-authat',String(Date.now()));
+/* ---- sign in (redirect flow: works inside the home-screen app) ----
+   Days・Shop・Home などは同じ localStorage を使うので、ログイン途中の印はアプリごと（DIR）に分ける */
+const AK=k=>k+':'+DIR();
+let authStuck='';
+function gAuth(silent,prompt){
+ const st=Math.random().toString(36).slice(2);lset(AK('dg-state'),st);lset(AK('dg-ret'),location.pathname+location.search);lset(AK('dg-authat'),String(Date.now()));
+ const pick=!silent&&/select_account/.test(prompt||'');lset(AK('dg-pick'),pick?'1':'');
  const p={client_id:GCFG.cid,redirect_uri:location.origin+DIR(),response_type:'token',scope:SCOPES,include_granted_scopes:'true',state:st};
- if(GT&&GT.email)p.login_hint=GT.email;
- if(silent)p.prompt='none';else if(!GT||!GT.email)p.prompt='select_account consent';
+ if(GT&&GT.email&&!pick)p.login_hint=GT.email;
+ if(silent)p.prompt='none';else if(prompt)p.prompt=prompt;else if(!GT||!GT.email)p.prompt='select_account consent';
  location.replace('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams(p));
 }
 function gFromHash(){
  const hs=location.hash||'';if(!/access_token=|error=/.test(hs))return'';
  const h=new URLSearchParams(hs.slice(1));history.replaceState(null,'',location.pathname+location.search);
- if(h.get('state')!==lget('dg-state'))return'state';
+ if(!h.get('state')||h.get('state')!==lget(AK('dg-state')))return'state';
+ lset(AK('dg-state'),'');
  if(h.get('error'))return h.get('error');
- GT={...(GT||{}),tok:h.get('access_token'),exp:Date.now()+(+h.get('expires_in')||3600)*1000};lset('dg-tok',JSON.stringify(GT));
- const ret=lget('dg-ret')||'';lset('dg-ret','');if(ret&&ret.startsWith('/')&&ret.split('?')[0].replace(/index\.html$/,'')!==DIR()){location.replace(ret);return'redirect'}return'ok';
+ const sc=h.get('scope')||'';if(sc&&!/\/auth\/calendar(\s|$)/.test(sc))return'nocal';
+ const o=GT||{};GT={...o,tok:h.get('access_token'),exp:Date.now()+(+h.get('expires_in')||3600)*1000};
+ if(lget(AK('dg-pick'))==='1'&&o.email){GT.prev=o.email;delete GT.email}lset(AK('dg-pick'),'');
+ lset('dg-tok',JSON.stringify(GT));
+ const ret=lget(AK('dg-ret'))||'';lset(AK('dg-ret'),'');if(ret&&ret.startsWith('/')&&ret.split('?')[0].replace(/index\.html$/,'')!==DIR()){location.replace(ret);return'redirect'}return'ok';
+}
+/* 入力の途中では Google へ移動しない */
+let lastIn=0;document.addEventListener('input',()=>{lastIn=Date.now()},true);
+const gBusy=()=>{const a=document.activeElement,q=$('sQ'),f=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/^(checkbox|radio|range|file|button)$/.test(a.type);return!!(S.open||$('dlg').classList.contains('on')||(f&&(a.value||Date.now()-lastIn<8000))||(q&&q.value.trim()))};
+/* 電波が弱い時に移動すると「つながりません」の画面で止まるので、先に届くか確かめる */
+async function gReach(){
+ if(navigator.onLine===false)return false;
+ const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);
+ try{await fetch(DIR()+'manifest.webmanifest?r='+Date.now(),{cache:'no-store',signal:ac.signal});return true}catch(e){return false}finally{clearTimeout(t)}
+}
+/* 自動でつなぎ直せない時：画面はそのまま使えるようにして、上に案内を出す */
+function gStuck(why){authStuck=why||'login';S.mode='signin';renderStatus();render();gBar()}
+function gBar(){
+ const b=$('gbar');if(!authStuck){b.hidden=true;return}
+ const nocal=authStuck==='nocal',n=OB.length;
+ b.innerHTML=`<span><b>${nocal?'カレンダーの許可が入っていません':'ログインが切れています'}</b><span class="jp">${nocal?'もう一度ログインして、出てくるチェックを全部入れてください。':'このまま使えます。'+(n?`まだ届いていない変更が${n}件あります。`:'')+'ログインすると、2人の予定がそろいます。'}</span></span><span class="gbt" style="flex:none"><button class="pill pri" id="gBIn">ログイン</button><button class="pill" id="gBAlt">別のアカウント</button></span>`;
+ $('gBIn').onclick=()=>gAuth(false,nocal?'consent':'');$('gBAlt').onclick=()=>gAuth(false,'select_account consent');b.hidden=false;
 }
 function gNeedAuth(){
+ if(authStuck){S.mode='signin';renderStatus();gBar();return}
  if(authWait)return;authWait=true;
- const go=()=>{const last=+lget('dg-authat')||0;if(Date.now()-last<20000){S.mode='signin';renderStatus();gSetup();return}gAuth(true)};
- if(S.open||$('dlg').classList.contains('on')){S.mode='slow';renderStatus();const w=setInterval(()=>{if(!S.open&&!$('dlg').classList.contains('on')){clearInterval(w);go()}},1500)}else go();
+ const go=async()=>{
+  if(!await gReach()){authWait=false;S.mode='slow';renderStatus();return}
+  if(gBusy()){authWait=false;gNeedAuth();return}
+  const last=+lget(AK('dg-authat'))||0;if(Date.now()-last<20000){authWait=false;gStuck();return}
+  gAuth(true)};
+ if(gBusy()){S.mode='slow';renderStatus();const w=setInterval(()=>{if(!gBusy()){clearInterval(w);go()}},1500)}else go();
 }
 class GErr extends Error{constructor(s,b){super('google '+s);this.status=s;this.body=b||''}}
 async function gfetch(url,opt={}){
@@ -968,7 +1000,7 @@ async function gWrite(it){
 async function obFlush(){
  if(obBusy||!GCFG.cal||!tokOk()){if(OB.length&&!tokOk()&&GCFG.cal&&S.mode!=='local')gNeedAuth();return}
  obBusy=true;let wrote=false;
- try{while(OB.length){const it=OB[0];await gWrite(it);if(OB[0]===it)OB.shift();obSave();wrote=true}if(S.mode==='slow')S.mode='cloud'}
+ try{while(OB.length){const it=OB[0];await gWrite(it);if(OB[0]===it)OB.shift();if(it.doc)DOCS[it.id]=it.doc;else delete DOCS[it.id];cacheS();obSave();wrote=true}if(S.mode==='slow')S.mode='cloud'}
  catch(e){
   if(e.status===401){}
   else if(e.status>=400&&e.status<500&&e.status!==429&&e.status!==403){OB.shift();obSave();toast('Couldn’t save','Googleに保存できませんでした');setTimeout(obFlush,500)}
@@ -1048,31 +1080,40 @@ async function init(){
  if(GCFG.cid==='local'){startLocal();return}
  const hr=gFromHash();if(hr==='redirect')return;
  if(!GCFG.cid){S.mode='signin';renderStatus();render();gSetup();return}
+ const bad=hr&&hr!=='ok'?hr:'';
  if(!tokOk()){
-  if(hr&&hr!=='ok'||!GT||!GT.email){S.mode='signin';renderStatus();render();gSetup(hr&&hr!=='ok'?hr:'');return}
-  gAuth(true);return;
+  if(!GT||!GT.email||!GCFG.cal){S.mode='signin';renderStatus();render();gSetup(bad);return}
+  gOpen();gLoop();if(bad)gStuck(bad);else gNeedAuth();return;
  }
- try{if(!GT.email){GT.email=await gUserEmail();lset('dg-tok',JSON.stringify(GT))}}catch(e){S.mode='signin';render();gSetup('userinfo');return}
- S.uid=GT.email;NAMES[GT.email]=NAMES[GT.email]||GT.email.split('@')[0];
- ASSETS=GDRIVE;
- if(!GCFG.cal){S.mode='signin';renderStatus();render();gSetup();return}
- B={set:gPush,del:(sc,id)=>gPush(sc,id,null)};
- // 1) cache first
- try{const c=JSON.parse(lget('dg-cache')||'null');if(c&&c.cal===GCFG.cal&&c.docs){DOCS=c.docs}else{DOCS={};lset('dg-sync','')}}catch(e){DOCS={}}
- try{const p=JSON.parse(lget('dg-p')||'null');if(p)S.raw.p=p}catch(e){}
- S.mode=Object.keys(DOCS).length?'cache':'loading';emitS();renderStatus();
+ try{if(!GT.email){const e=await gUserEmail();if(!e)throw 0;
+  if(GT.prev&&GT.prev!==e)for(const k of ['dg-sync','dg-cache','dg-p','dg-pdirty','dg-phf'])lset(k,'');
+  delete GT.prev;GT.email=e;lset('dg-tok',JSON.stringify(GT))}}catch(e){S.mode='signin';render();gSetup('userinfo');return}
+ if(!GCFG.cal){S.uid=GT.email;S.mode='signin';renderStatus();render();gSetup();return}
+ gOpen();if(bad)toast('Not switched',bad==='nocal'?'カレンダーの許可が入っていないので、前のアカウントのままです':'前のアカウントのままです');
  // 2) private data
  (async()=>{try{if(lget('dg-pdirty')==='1'){await privLoad();privSave()}else{const p=await privLoad();if(p){S.raw.p=p;lset('dg-p',JSON.stringify(p));rebuild();render()}}}catch(e){}})();
  // 3) make sure the calendar is in my list (partner opening a shared link)
  try{const ci=await gapi('GET','/users/me/calendarList/'+encodeURIComponent(GCFG.cal));const nm=ci&&(ci.summaryOverride||ci.summary);if(nm&&nm!==GCFG.calName){GCFG.calName=nm;gSaveCfg()}}
  catch(e){if(e.status===404){try{await gapi('POST','/users/me/calendarList',{id:GCFG.cal})}catch(e2){S.mode='error';renderStatus();toast('No access','このカレンダーを見る権限がありません。共有してもらってください');gSetup('noaccess');return}}}
- await gSync();obFlush();schedPoll(30000);
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(GT&&Date.now()>GT.exp-15*6e4&&!S.open){gAuth(true);return}gSync();obFlush()});
+ await gSync();obFlush();gLoop();
+}
+/* この端末に残っている分をすぐ出す。ログインが切れていても見られて、入れた分は送信待ちに残る */
+function gOpen(){
+ S.uid=GT.email;NAMES[GT.email]=NAMES[GT.email]||GT.email.split('@')[0];ASSETS=GDRIVE;
+ B={set:gPush,del:(sc,id)=>gPush(sc,id,null)};
+ try{const c=JSON.parse(lget('dg-cache')||'null');if(c&&c.cal===GCFG.cal&&c.docs){DOCS=c.docs}else{DOCS={};lset('dg-sync','')}}catch(e){DOCS={}}
+ try{const p=JSON.parse(lget('dg-p')||'null');if(p)S.raw.p=p}catch(e){}
+ S.mode=Object.keys(DOCS).length?'cache':'loading';emitS();renderStatus();
+}
+function gLoop(){
+ schedPoll(30000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(!authStuck&&GT&&Date.now()>GT.exp-15*6e4&&!gBusy()){gNeedAuth();return}gSync();obFlush()});
+ window.addEventListener('online',()=>{gSync();obFlush()});
 }
 
 /* ---- setup screen ---- */
 async function gSetup(err){
- const errs={access_denied:'許可がキャンセルされました。もう一度ログインしてください。',interaction_required:'',login_required:'',consent_required:'',state:'ログインをやり直してください。',noaccess:'このカレンダーを見る権限がありません。共有してもらってから開いてください。',userinfo:'Googleアカウントの情報を読めませんでした。'};
+ const errs={access_denied:'許可がキャンセルされました。もう一度ログインしてください。',interaction_required:'',login_required:'',consent_required:'',state:'ログインをやり直してください。',nocal:'カレンダーの許可が入っていません。もう一度ログインして、出てくるチェックを全部入れてください。',noaccess:'このカレンダーを見る権限がありません。共有してもらってから開いてください。',userinfo:'Googleアカウントの情報を読めませんでした。'};
  const msg=err&&errs[err]!==undefined?errs[err]:err?'ログインできませんでした（'+esc(err)+'）':'';
  $('box').className='box setup';
  const step=!GCFG.cid?1:!tokOk()?2:3;
@@ -1081,7 +1122,7 @@ async function gSetup(err){
   <input class="inp" id="gCid" placeholder="xxxxxxxx.apps.googleusercontent.com" autocomplete="off" autocapitalize="off" spellcheck="false">
   <div class="btns"><button class="pill" id="gLocal">この端末だけで使う</button><span style="flex:1"></span><button class="pill pri" id="gNext">次へ</button></div>`;
  else if(step===2)body=`<p class="help">Googleアカウントでログインして、カレンダーとドライブへのアクセスを許可してください。${GT&&GT.email?`<br>前回：<b>${esc(GT.email)}</b>`:''}</p>
-  <div class="btns"><span style="flex:1"></span><button class="pill pri" id="gLogin">${ico('check')}Googleでログイン</button></div>`;
+  <div class="btns">${GT&&GT.email?'<button class="pill" id="gAlt">別のアカウント</button>':''}<span style="flex:1"></span><button class="pill pri" id="gLogin">${ico('check')}Googleでログイン</button></div>`;
  else body=`<p class="help">予定を入れるGoogleカレンダーを選んでください。2人とも同じカレンダーを使います。<br><b>${esc(GT.email||'')}</b> でログイン中</p>
   <div id="gCals" class="gcals"><span class="jp">読み込み中…</span></div>
   <div class="btns"><button class="pill" id="gNew">${ico('plus')}「Days」カレンダーを新しく作る</button><span style="flex:1"></span><button class="pill" id="gOut">ログアウト</button></div>`;
@@ -1090,7 +1131,8 @@ async function gSetup(err){
  const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
  on('gNext',()=>{const v=$('gCid').value.trim();if(!/\.apps\.googleusercontent\.com$/.test(v)){toast('Check the ID','「.apps.googleusercontent.com」で終わるIDを貼ってください');return}GCFG.cid=v;gSaveCfg();gSetup()});
  on('gLocal',()=>{GCFG.cid='local';gSaveCfg();$('dlg').classList.remove('on');$('box').className='box';startLocal()});
- on('gLogin',()=>gAuth(false));
+ on('gLogin',()=>gAuth(false,err==='nocal'?'consent':''));
+ on('gAlt',()=>gAuth(false,'select_account consent'));
  on('gReset',()=>{GCFG.cid='';gSaveCfg();gSetup()});
  on('gOut',gSignOut);
  on('gNew',async()=>{try{const c=await gapi('POST','/calendars',{summary:'Days',timeZone:TZ});GCFG.cal=c.id;GCFG.calName='Days';gSaveCfg();location.reload()}catch(e){toast('Couldn’t create','カレンダーを作れませんでした')}});
@@ -1103,7 +1145,7 @@ async function gSetup(err){
  }
 }
 function gSignOut(){
- try{if(GT&&GT.tok)fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(GT.tok),{method:'POST'})}catch(e){}
+ /* 許可の取り消し（revoke）はしない。すると、同じアカウントのほかの端末・アプリまでログアウトされる */
  for(const k of ['dg-tok','dg-sync','dg-cache','dg-p','dg-ob','dg-pdirty','dg-phf','dg-calpicked'])try{localStorage.removeItem(k)}catch(e){}
  GCFG.cal='';GCFG.calName='';gSaveCfg();location.reload();
 }
